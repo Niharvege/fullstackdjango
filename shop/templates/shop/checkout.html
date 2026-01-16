@@ -1,0 +1,127 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Checkout</h1>
+    
+    <div class="checkout-container">
+        <div class="checkout-form">
+            <h2>Shipping Information</h2>
+            
+            <form method="post" id="checkoutForm">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name *</label>
+                        <input type="text" id="first_name" name="first_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last_name">Last Name *</label>
+                        <input type="text" id="last_name" name="last_name" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Address *</label>
+                    <textarea id="address" name="address" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">City *</label>
+                        <input type="text" id="city" name="city" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="state">State *</label>
+                        <input type="text" id="state" name="state" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="zip_code">ZIP Code *</label>
+                        <input type="text" id="zip_code" name="zip_code" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large btn-block">Place Order</button>
+            </form>
+        </div>
+        
+        <div class="checkout-summary">
+            <h2>Order Summary</h2>
+            
+            <div class="checkout-items">
+                {% for item in cart_items %}
+                    <div class="checkout-item">
+                        <div class="checkout-item-info">
+                            <span class="item-name">{{ item.product.name }}</span>
+                            <span class="item-quantity">× {{ item.quantity }}</span>
+                        </div>
+                        <span class="item-price">${{ item.subtotal }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <hr>
+            
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>${{ cart.total_price }}</span>
+            </div>
+            
+            <div class="summary-row">
+                <span>Shipping:</span>
+                <span>FREE</span>
+            </div>
+            
+            <hr>
+            
+            <div class="summary-row summary-total">
+                <span>Total:</span>
+                <span>${{ cart.total_price }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+        const form = e.target;
+        const inputs = form.querySelectorAll('input[required], textarea[required]');
+        let isValid = true;
+        
+        inputs.forEach(input => {
+            if (!input.value.trim()) {
+                isValid = false;
+                input.classList.add('error');
+            } else {
+                input.classList.remove('error');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+</script>
+{% endblock %}

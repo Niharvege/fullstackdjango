@@ -1,0 +1,82 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Home - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Welcome to ShopNow</h1>
+            <p>Discover amazing products at unbeatable prices</p>
+            
+            <!-- Search Bar -->
+            <form method="get" action="{% url 'home' %}" class="search-form">
+                <div class="search-container">
+                    <input type="text" 
+                           name="search" 
+                           placeholder="Search for products..." 
+                           value="{{ search_query }}"
+                           class="search-input">
+                    <button type="submit" class="search-button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section">
+        {% if search_query %}
+            <h2>Search Results for "{{ search_query }}"</h2>
+            {% if products.count == 0 %}
+                <p class="no-results">No products found. <a href="{% url 'home' %}">View all products</a></p>
+            {% endif %}
+        {% else %}
+            <h2>Featured Products</h2>
+        {% endif %}
+        
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-image">
+                            <a href="{% url 'product_detail' product.id %}">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <img src="{% static 'images/placeholder.jpg' %}" alt="{{ product.name }}">
+                                {% endif %}
+                            </a>
+                        </div>
+                        <div class="product-info">
+                            <h3>
+                                <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                            </h3>
+                            <p class="product-description">{{ product.description|truncatewords:15 }}</p>
+                            <div class="product-footer">
+                                <span class="product-price">${{ product.price }}</span>
+                                <form method="post" action="{% url 'add_to_cart' product.id %}" class="add-to-cart-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary">Add to Cart</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No products available at the moment. Please check back later!</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
